@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Cardápio - Entrega Aí</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+
+<nav class="navbar navbar-dark bg-danger mb-4">
+    <div class="container">
+        <a class="navbar-brand fw-bold" href="/cliente/home">⬅ Voltar aos Restaurantes</a>
+    </div>
+</nav>
+
+<div class="container">
+    <div class="text-center mb-5">
+        <h1 class="display-4 fw-bold" th:text="${restaurante.nome}">Nome do Restaurante</h1>
+        <p class="lead text-muted" th:text="${restaurante.categoria} + ' • ' + ${restaurante.localizacao}"></p>
+    </div>
+
+    <div class="row">
+        <!-- Loop de Produtos -->
+        <div class="col-md-6 mb-3" th:each="prod : ${produtos}">
+            <div class="card shadow-sm h-100">
+                <div class="row g-0">
+                    <div class="col-md-8">
+                        <div class="card-body">
+                            <h5 class="card-title fw-bold" th:text="${prod.nome}">Nome do Produto</h5>
+                            <p class="card-text small text-muted" th:text="${prod.descricao}">Descrição do prato.</p>
+                            <h6 class="text-danger fw-bold" th:text="'R$ ' + ${prod.preco}">R$ 0,00</h6>
+                        </div>
+                    </div>
+                    <div class="col-md-4 d-flex align-items-center justify-content-center p-3">
+                        <!-- Formulário para Criar o Pedido direto -->
+                        <form th:action="@{/cliente/fazer-pedido}" method="post">
+                            <input type="hidden" name="restauranteId" th:value="${restaurante.id}">
+                            <input type="hidden" name="valorTotal" th:value="${prod.preco}">
+                            <button type="submit" class="btn btn-danger">Pedir Agora</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>

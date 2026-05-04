@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Painel do Dono - Entrega Aí</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+
+<nav class="navbar navbar-dark bg-dark mb-4 shadow">
+    <div class="container">
+        <span class="navbar-brand">🚀 Painel Administrativo: <strong th:text="${restaurante.nome}"></strong></span>
+        <a href="/logout" class="btn btn-outline-light btn-sm">Sair</a>
+    </div>
+</nav>
+
+<div class="container">
+    <div class="row">
+
+        <!-- COLUNA DA ESQUERDA: CADASTRO DE PRODUTO -->
+        <div class="col-md-4">
+            <div class="card shadow-sm mb-4 border-0">
+                <div class="card-header bg-primary text-white fw-bold">Novo Produto</div>
+                <div class="card-body">
+                    <form th:action="@{/dono/produto/salvar}" method="post">
+                        <input type="hidden" name="restauranteId" th:value="${restaurante.id}">
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold">Nome do prato</label>
+                            <input type="text" name="nome" class="form-control" placeholder="Ex: X-Salada" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold">Preço R$</label>
+                            <input type="number" step="0.01" name="preco" class="form-control" placeholder="0.00" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold">Descrição</label>
+                            <textarea name="descricao" class="form-control" rows="3" placeholder="Ingredientes..."></textarea>
+                        </div>
+                        <button class="btn btn-success w-100 fw-bold">➕ Adicionar ao Cardápio</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- COLUNA DA DIREITA: TABELAS -->
+        <div class="col-md-8">
+
+            <!-- TABELA DE PEDIDOS RECEBIDOS -->
+            <div class="card shadow-sm mb-4 border-0">
+                <div class="card-header bg-warning fw-bold text-dark">🔔 Pedidos Recentes</div>
+                <div class="card-body p-0">
+                    <table class="table table-hover mb-0">
+                        <thead class="table-light">
+                        <tr>
+                            <th>Cliente</th>
+                            <th>Total</th>
+                            <th>Status</th>
+                            <th>Ação</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="ped : ${pedidos}">
+                            <td th:text="${ped.cliente.nome}" class="align-middle"></td>
+                            <td th:text="'R$ ' + ${ped.valorTotal}" class="align-middle"></td>
+                            <td class="align-middle">
+                                <span th:classappend="${ped.status == 'PENDENTE' ? 'bg-warning text-dark' : 'bg-primary'}"
+                                      class="badge" th:text="${ped.status}"></span>
+                            </td>
+                            <td class="align-middle">
+                                <form th:action="@{/dono/pedido/atualizar-status}" method="post" class="d-flex gap-1">
+                                    <input type="hidden" name="pedidoId" th:value="${ped.id}">
+                                    <select name="novoStatus" class="form-select form-select-sm w-auto">
+                                        <option value="PREPARANDO" th:selected="${ped.status == 'PREPARANDO'}">PREPARANDO</option>
+                                        <option value="SAIU PARA ENTREGA" th:selected="${ped.status == 'SAIU PARA ENTREGA'}">SAIU PARA ENTREGA</option>
+                                        <option value="ENTREGUE" th:selected="${ped.status == 'ENTREGUE'}">ENTREGUE</option>
+                                    </select>
+                                    <button class="btn btn-dark btn-sm">OK</button>
+                                </form>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                    <div th:if="${#lists.isEmpty(pedidos)}" class="text-center py-3 text-muted">
+                        Nenhum pedido recebido ainda.
+                    </div>
+                </div>
+            </div>
+
+            <!-- TABELA DE PRODUTOS CADASTRADOS (CARDÁPIO) -->
+            <div class="card shadow-sm border-0">
+                <div class="card-header bg-dark text-white fw-bold">📖 Meus Produtos (Cardápio)</div>
+                <div class="card-body p-0">
+                    <table class="table table-hover mb-0">
+                        <thead class="table-light">
+                        <tr>
+                            <th>Nome</th>
+                            <th>Preço</th>
+                            <th class="d-none d-md-table-cell">Descrição</th>
+                            <th class="text-center">Ações</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="p : ${produtos}">
+                            <td th:text="${p.nome}" class="fw-bold align-middle"></td>
+                            <td th:text="'R$ ' + ${p.preco}" class="align-middle"></td>
+                            <td th:text="${p.descricao}" class="small text-muted align-middle d-none d-md-table-cell"></td>
+                            <td class="text-center align-middle">
+                                <div class="btn-group">
+                                    <a th:href="@{/dono/produto/editar/{id}(id=${p.id})}" class="btn btn-outline-primary btn-sm">✏️ Editar</a>
+                                    <a th:href="@{/dono/produto/deletar/{id}(id=${p.id})}"
+                                       class="btn btn-outline-danger btn-sm"
+                                       onclick="return confirm('Tem certeza que deseja excluir?')">🗑️ Excluir</a>
+                                </div>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                    <div th:if="${#lists.isEmpty(produtos)}" class="text-center py-3 text-muted">
+                        Nenhum produto cadastrado.
+                    </div>
+                </div>
+            </div>
+
+        </div> <!-- Fim col-8 -->
+    </div> <!-- Fim row -->
+</div> <!-- Fim container -->
+
+</body>
+</html>
