@@ -10,7 +10,7 @@ O **Entrega Aí** é uma plataforma de marketplace para delivery, desenvolvida p
 * **Disciplina:** Projeto de Sistemas
 * **Semestre:** 1º semestre de 2026
 * **Professor:** Edeílson Milhomem
-* **Integrante:** [Seu Nome Aqui]
+* **Integrante:** Vitória Maria Reis Fontana
 
 ## Escopo do Projeto
 O objetivo do **Entrega Aí** é criar um ecossistema bilateral de delivery:
